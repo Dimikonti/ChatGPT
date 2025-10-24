@@ -116,11 +116,18 @@ pub fn download_list(pathname: &str, dir: &str, filename: Option<String>, id: Op
   {
     let metadata = entry.metadata().unwrap();
     if metadata.is_file() {
-      let file_path = entry.path().display().to_string();
-      let re = Regex::new(r"(?P<id>[\d\w]+).(?P<ext>\w+)$").unwrap();
-      let caps = re.captures(&file_path).unwrap();
-      let fid = &caps["id"];
-      let fext = &caps["ext"];
+      // Use filesystem APIs instead of regex for robustness
+      let path = entry.path();
+      let stem = match path.file_stem().and_then(|s| s.to_str()) {
+        Some(v) => v,
+        None => continue,
+      };
+      let ext = match path.extension().and_then(|s| s.to_str()) {
+        Some(v) => v,
+        None => continue,
+      };
+      let fid = stem;
+      let fext = ext;
 
       let mut file_data = FileMetadata {
         name: fid.to_string(),

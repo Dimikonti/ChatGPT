@@ -15,8 +15,9 @@ const MarkdownEditor: FC<MarkdownEditorProps> = ({ value = '', onChange, mode = 
   const [content, setContent] = useState(value);
 
   useEffect(() => {
+    // Sync internal state when external value changes.
+    // Avoid triggering onChange here to prevent feedback loops and extra renders.
     setContent(value);
-    onChange && onChange(value);
   }, [value]);
 
   const handleEdit = (e: any) => {
