@@ -64,22 +64,20 @@ pub fn open_file(path: PathBuf) {
   let pathname = convert_path(path.to_str().unwrap());
   info!("open_file: {}", pathname);
   #[cfg(target_os = "macos")]
-  Command::new("open")
-    .arg("-R")
-    .arg(pathname)
-    .spawn()
-    .unwrap();
+  if let Err(e) = Command::new("open").arg("-R").arg(&pathname).spawn() {
+    error!("Failed to open file in Finder ({}): {}", pathname, e);
+  }
 
   #[cfg(target_os = "windows")]
-  Command::new("explorer.exe")
-    .arg("/select,")
-    .arg(pathname)
-    .spawn()
-    .unwrap();
+  if let Err(e) = Command::new("explorer.exe").arg("/select,").arg(&pathname).spawn() {
+    error!("Failed to open file in Explorer ({}): {}", pathname, e);
+  }
 
   // https://askubuntu.com/a/31071
   #[cfg(target_os = "linux")]
-  Command::new("xdg-open").arg(pathname).spawn().unwrap();
+  if let Err(e) = Command::new("xdg-open").arg(&pathname).spawn() {
+    error!("Failed to open file with xdg-open ({}): {}", pathname, e);
+  }
 }
 
 pub fn convert_path(path_str: &str) -> String {
