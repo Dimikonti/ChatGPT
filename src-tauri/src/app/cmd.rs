@@ -82,8 +82,22 @@ pub async fn get_data(app: AppHandle, url: String, is_msg: Option<bool>) -> Opti
 }
 
 #[tauri::command]
-pub async fn fetch_image(url: String) -> Vec<u8> {
-  let response = reqwest::get(url).await.unwrap();
-  let bytes = response.bytes().await.unwrap();
-  bytes.to_vec()
+pub async fn fetch_image(url: String) -> Result<Vec<u8>, String> {
+  let response = reqwest::get(&url).await.map_err(|e| {
+    error!("Failed to fetch image from {}: {}", url, e);
+    format!("Network error: {}", e)
+  })?;
+
+  if !response.status().is_success() {
+    let status = response.status();
+    error!("HTTP error when fetching image from {}: {}", url, status);
+    return Err(format!("HTTP error: {}", status));
+  }
+
+  let bytes = response.bytes().await.map_err(|e| {
+    error!("Failed to read image bytes from {}: {}", url, e);
+    format!("Failed to read response: {}", e)
+  })?;
+
+  Ok(bytes.to_vec())
 }

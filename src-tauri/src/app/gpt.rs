@@ -118,7 +118,13 @@ pub fn download_list(pathname: &str, dir: &str, filename: Option<String>, id: Op
     if metadata.is_file() {
       let file_path = entry.path().display().to_string();
       let re = Regex::new(r"(?P<id>[\d\w]+).(?P<ext>\w+)$").unwrap();
-      let caps = re.captures(&file_path).unwrap();
+      let caps = match re.captures(&file_path) {
+        Some(captures) => captures,
+        None => {
+          error!("File path does not match expected pattern: {}", file_path);
+          continue; // Skip this file and continue with the next one
+        }
+      };
       let fid = &caps["id"];
       let fext = &caps["ext"];
 
