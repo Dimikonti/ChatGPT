@@ -68,7 +68,9 @@ export const readJSON = async (path: string, opts: readJSONOpts = {}) => {
   try {
     return JSON.parse(await readTextFile(file));
   } catch (e) {
-    return {};
+    console.error(`Failed to parse JSON file ${file}:`, e);
+    // Return the default value instead of empty object to maintain expected structure
+    return defaultVal;
   }
 };
 
