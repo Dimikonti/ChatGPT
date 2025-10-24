@@ -37,6 +37,10 @@ export default function useData(oData: any[]) {
   const opReplace = (id: string, data: any) => {
     const nData = [...opData];
     const idx = opData.findIndex((v) => v[safeKey] === id);
+    if (idx === -1) {
+      console.warn(`opReplace: Item with id "${id}" not found`);
+      return nData;
+    }
     nData[idx] = data;
     setData(nData);
     return nData;
