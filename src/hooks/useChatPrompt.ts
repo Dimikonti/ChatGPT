@@ -26,6 +26,12 @@ export default function useChatPrompt(key: string, file = CHAT_PROMPT_JSON) {
   const promptUpdate = async (id: string, field: string, value: any) => {
     const oData = clone(promptJson);
     const idx = oData[key].findIndex((v: any) => v.id === id);
+    
+    if (idx === -1) {
+      console.warn(`promptUpdate: Item with id ${id} not found in key ${key}`);
+      return;
+    }
+    
     oData[key][idx][field] = value;
 
     await writeJSON(file, oData);
