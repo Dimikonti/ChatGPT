@@ -28,10 +28,12 @@ function coreInit() {
       const callback = transformCallback((e) => {
         resolve(e);
         Reflect.deleteProperty(window, `_${error}`);
+        Reflect.deleteProperty(window, `_${callback}`);
       }, true);
       const error = transformCallback((e) => {
         reject(e);
         Reflect.deleteProperty(window, `_${callback}`);
+        Reflect.deleteProperty(window, `_${error}`);
       }, true);
       window.__TAURI_POST_MESSAGE__({
         cmd,
