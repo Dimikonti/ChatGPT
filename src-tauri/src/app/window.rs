@@ -52,10 +52,15 @@ pub fn dalle2_window(
   let theme = AppConf::theme_mode();
   let app = handle.clone();
 
-  let query = if query.is_some() {
-    format!("window.addEventListener('DOMContentLoaded', function() {{\nwindow.__CHATGPT_QUERY__='{}';\n}})", query.unwrap())
+  // Safely inject the query as a JS string literal to avoid injection
+  let query_script = if let Some(q) = query {
+    let safe = serde_json::to_string(&q).unwrap_or_else(|_| "\"\"".to_string());
+    format!(
+      "window.addEventListener('DOMContentLoaded', function() {{\nwindow.__CHATGPT_QUERY__={};\n}})",
+      safe
+    )
   } else {
-    "".to_string()
+    String::new()
   };
 
   let label = if is_new.unwrap_or(true) {
@@ -83,7 +88,7 @@ pub fn dalle2_window(
       .theme(Some(theme))
       .initialization_script(&load_script("core.js"))
       .initialization_script(&load_script("dalle2.js"))
-      .initialization_script(&query)
+      .initialization_script(&query_script)
       .build()
       .unwrap();
     });

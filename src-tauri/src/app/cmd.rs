@@ -62,9 +62,25 @@ pub fn open_file(path: PathBuf) {
 
 #[command]
 pub fn download_file(name: String, blob: Vec<u8>) {
-  let file = tauri::api::path::download_dir().unwrap().join(name);
-  fs::write(&file, blob).unwrap();
-  utils::open_file(file);
+  // Use only the base filename to avoid path traversal
+  let base_name = std::path::Path::new(&name)
+    .file_name()
+    .and_then(|s| s.to_str())
+    .unwrap_or("download.bin");
+
+  match tauri::api::path::download_dir() {
+    Some(dir) => {
+      let file = dir.join(base_name);
+      if let Err(e) = fs::write(&file, &blob) {
+        error!("Failed to write download file {}: {}", file.display(), e);
+        return;
+      }
+      utils::open_file(file);
+    }
+    None => {
+      error!("Download directory not found; aborting download for {}", base_name);
+    }
+  }
 }
 
 #[command]
